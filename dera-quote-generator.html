@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dera Banquet Hall – Quote Generator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9963A;
+    --gold-light: #E8C47A;
+    --dark: #1A1A2E;
+    --dark2: #16213E;
+    --dark3: #0F3460;
+    --cream: #FAF6EF;
+    --cream2: #F0E8D8;
+    --text: #2D2D2D;
+    --muted: #7A7A8A;
+    --border: #E2D9CC;
+    --green: #2E7D52;
+    --red: #C0392B;
+    --white: #FFFFFF;
+    --shadow: 0 4px 24px rgba(0,0,0,0.10);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.15);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  .nav {
+    background: var(--dark);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .nav-logo {
+    width: 36px; height: 36px;
+    background: var(--gold);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; font-weight: 700; color: var(--dark);
+  }
+  .nav-title {
+    font-family: 'Playfair Display', serif;
+    color: var(--white);
+    font-size: 18px;
+    letter-spacing: 0.3px;
+  }
+  .nav-title span { color: var(--gold-light); }
+  .nav-tabs {
+    display: flex; gap: 4px;
+  }
+  .nav-tab {
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,0.55);
+    padding: 8px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 500;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .nav-tab:hover { background: rgba(255,255,255,0.08); color: var(--white); }
+  .nav-tab.active { background: var(--gold); color: var(--dark); font-weight: 600; }
+
+  /* ── PAGES ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── QUOTE PAGE ── */
+  .quote-layout {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 24px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .card {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 28px 32px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--cream2);
+  }
+  .card-header-icon {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    color: var(--dark);
+    font-weight: 600;
+  }
+  .card-subtitle { font-size: 12px; color: var(--muted); margin-left: auto; }
+
+  /* ── FORM GRID ── */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 18px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.wide { grid-column: span 2; }
+  label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+  }
+  input, select, textarea {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--cream);
+    color: var(--text);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,150,58,0.12);
+    background: var(--white);
+  }
+  /* Add to your existing styles */
+#initial-due-date, #balance-due-date {
+  font-family: 'Playfair Display', serif;
+  letter-spacing: 0.3px;
+}
+
+  /* ── QUOTE # ROW ── */
+  .quote-meta-row {
+    display: flex; gap: 16px; align-items: flex-end;
+    margin-bottom: 8px;
+  }
+  .quote-meta-row .form-group { flex: 1; margin: 0; }
+
+  /* ── ITEMS TABLE ── */
+  .items-header {
+    display: grid;
+    grid-template-columns: 2fr 110px 90px 80px 110px 36px;
+    gap: 8px;
+    padding: 0 8px 10px 8px;
+    border-bottom: 2px solid var(--cream2);
+    margin-bottom: 6px;
+  }
+  .items-header span {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+  }
+  .item-row {
+    display: grid;
+    grid-template-columns: 2fr 110px 90px 80px 110px 36px;
+    gap: 8px;
+    align-items: center;
+    padding: 6px 8px;
+    border-radius: 8px;
+    transition: background 0.15s;
+  }
+  .item-row:hover { background: var(--cream); }
+
+  .item-name-wrap {
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .item-select {
+    font-size: 12px; padding: 6px 10px;
+    border-radius: 6px; background: var(--cream2);
+  }
+  .item-name-input { font-size: 14px; font-weight: 500; padding: 8px 10px; }
+  .item-price-input, .item-qty-input { font-size: 14px; padding: 8px 10px; text-align: right; }
+
+  .per-hour-wrap { display: flex; flex-direction: column; gap: 4px; }
+  .toggle-row { display: flex; align-items: center; gap: 6px; }
+  .toggle-label { font-size: 11px; color: var(--muted); font-weight: 500; }
+  .toggle {
+    position: relative; width: 36px; height: 20px; cursor: pointer;
+  }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0;
+    background: var(--border); border-radius: 20px;
+    transition: background 0.2s;
+  }
+  .slider::before {
+    content: ''; position: absolute;
+    width: 14px; height: 14px;
+    left: 3px; top: 3px;
+    background: white; border-radius: 50%;
+    transition: transform 0.2s;
+  }
+  input:checked + .slider { background: var(--gold); }
+  input:checked + .slider::before { transform: translateX(16px); }
+  .hours-input { font-size: 12px; padding: 5px 8px; display: none; }
+  .hours-input.show { display: block; }
+
+  .row-total {
+    font-size: 14px; font-weight: 600;
+    color: var(--dark3);
+    text-align: right;
+    padding-right: 4px;
+  }
+  .del-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--border); font-size: 18px;
+    width: 32px; height: 32px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .del-btn:hover { background: #FDEAEA; color: var(--red); }
+
+  .add-item-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--cream2);
+    border: 2px dashed var(--border);
+    border-radius: 8px;
+    padding: 11px 18px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 500;
+    color: var(--muted);
+    margin-top: 8px;
+    transition: all 0.2s;
+    width: 100%;
+  }
+  .add-item-btn:hover { border-color: var(--gold); color: var(--gold); background: #FEF8EE; }
+
+  /* ── TOTALS ── */
+  .totals-grid {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+  }
+  .totals-row {
+    display: flex; align-items: center; gap: 12px;
+    min-width: 320px;
+  }
+  .totals-label { font-size: 14px; color: var(--muted); flex: 1; text-align: right; }
+  .totals-value { font-size: 15px; font-weight: 600; width: 120px; text-align: right; }
+  .totals-input { width: 90px; text-align: right; padding: 7px 10px; font-size: 14px; }
+  .totals-row.final { border-top: 2px solid var(--dark); padding-top: 12px; margin-top: 4px; }
+  .totals-row.final .totals-label { font-size: 16px; font-weight: 700; color: var(--dark); }
+  .totals-row.final .totals-value { font-size: 20px; font-weight: 700; color: var(--dark3); }
+
+  /* ── ACTION BAR ── */
+  .action-bar {
+    display: flex; gap: 12px; justify-content: flex-end;
+    padding: 20px 0 0 0;
+    border-top: 2px solid var(--cream2);
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 13px 26px;
+    border-radius: 9px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px; font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-outline {
+    background: transparent;
+    border: 2px solid var(--border);
+    color: var(--text);
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold), #B8832A);
+    color: var(--dark);
+    box-shadow: 0 4px 14px rgba(201,150,58,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(201,150,58,0.45); }
+  .btn-dark {
+    background: var(--dark);
+    color: var(--white);
+  }
+  .btn-dark:hover { background: var(--dark3); }
+
+  /* ── PRICE LIST PAGE ── */
+  .pricelist-layout {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 32px 24px;
+  }
+  .pricelist-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 24px;
+  }
+  .pricelist-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px; color: var(--dark);
+  }
+  .pricelist-title span { color: var(--gold); }
+
+  .cat-block { margin-bottom: 28px; }
+  .cat-label {
+    font-size: 11px; font-weight: 700;
+    color: var(--gold);
+    text-transform: uppercase; letter-spacing: 1.2px;
+    margin-bottom: 10px;
+    padding-left: 4px;
+  }
+  .pl-item-row {
+    display: grid;
+    grid-template-columns: 1fr 130px 80px 36px;
+    gap: 8px; align-items: center;
+    padding: 7px 10px;
+    background: var(--white);
+    border-radius: 8px;
+    margin-bottom: 6px;
+    border: 1px solid var(--border);
+  }
+  .pl-item-row input { background: transparent; border: 1px solid transparent; padding: 6px 8px; }
+  .pl-item-row input:focus { background: var(--cream); border-color: var(--border); }
+  .pl-note { font-size: 12px; color: var(--muted); font-style: italic; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 28px; right: 28px;
+    background: var(--dark);
+    color: white;
+    padding: 13px 22px;
+    border-radius: 10px;
+    font-size: 14px; font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    z-index: 9999;
+    transform: translateY(80px); opacity: 0;
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.gold { background: var(--gold); color: var(--dark); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    .items-header { display: none; }
+    .item-row {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto auto auto;
+    }
+    .nav-tabs { gap: 2px; }
+    .nav-tab { padding: 8px 12px; font-size: 13px; }
+    .totals-row { min-width: unset; width: 100%; }
+    .form-group.wide { grid-column: span 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="nav-logo">D</div>
+    <div class="nav-title">Dera Banquet Hall <span>· Quotes</span></div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('quote')">📋 New Quote</button>
+    <button class="nav-tab" onclick="showPage('pricelist')">💰 Price List</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════ QUOTE PAGE -->
+<div id="page-quote" class="page active">
+<div class="quote-layout">
+
+  <!-- Quote Meta -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-icon">🏷️</div>
+      <div class="card-title">Quote Details</div>
+      <div class="card-subtitle" id="auto-save-badge">Auto-saved ✓</div>
+    </div>
+    <div class="quote-meta-row">
+      <div class="form-group">
+        <label>Quote #</label>
+        <input type="text" id="q-number" placeholder="Enter Quote Number" oninput="autoSave()">
+      </div>
+      <div class="form-group">
+        <label>Quote Date</label>
+        <input type="date" id="q-date" oninput="autoSave()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Client Info -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-icon">👤</div>
+      <div class="card-title">Client Information</div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group wide">
+        <label>Client / Company Name</label>
+        <input type="text" id="c-name" placeholder="Full name or company" oninput="autoSave()">
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" id="c-phone" placeholder="(204) 000-0000" oninput="autoSave()">
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="c-email" placeholder="client@email.com" oninput="autoSave()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Event Info -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-icon">🎉</div>
+      <div class="card-title">Event Details</div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Event Type</label>
+        <input type="text" id="e-type" placeholder="Wedding, Concert, Birthday…" oninput="autoSave()">
+      </div>
+      <div class="form-group">
+        <label>Event Date</label>
+        <input type="date" id="e-date" oninput="autoSave()">
+      </div>
+      <div class="form-group">
+        <label>⏰ Access / Setup Time</label>
+        <input type="time" id="e-access" oninput="autoSave()">
+      </div>
+      <div class="form-group">
+        <label>🔻 Tear Down Time</label>
+        <input type="time" id="e-teardown" oninput="autoSave()">
+      </div>
+      <div class="form-group">
+        <label>Guest Count</label>
+        <input type="number" id="e-guests" placeholder="0" min="0" oninput="autoSave()">
+      </div>
+      <div class="form-group">
+        <label>Hall Name</label>
+        <input type="text" id="e-hall" placeholder="Dera Hall, Grand Hall, Manor Hall…" oninput="autoSave()">
+      </div>
+      <div class="form-group wide">
+        <label>Notes / Special Requests</label>
+        <input type="text" id="e-notes" placeholder="Any special requirements…" oninput="autoSave()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Items -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-icon">📦</div>
+      <div class="card-title">Line Items</div>
+    </div>
+    <div class="items-header">
+      <span>Item</span>
+      <span>Unit Price</span>
+      <span>Qty</span>
+      <span>Per Hour?</span>
+      <span style="text-align:right">Row Total</span>
+      <span></span>
+    </div>
+    <div id="items-container"></div>
+    <button class="add-item-btn" onclick="addItemRow()">＋ Add Item</button>
+  </div>
+
+ <!-- Totals -->
+<!-- Totals -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-header-icon">🧮</div>
+    <div class="card-title">Totals & Payment Schedule</div>
+  </div>
+  <div class="totals-grid">
+    <div class="totals-row">
+      <div class="totals-label">Subtotal</div>
+      <div class="totals-value" id="t-subtotal">$0.00</div>
+    </div>
+    <div class="totals-row">
+      <div class="totals-label">Discount (%)</div>
+      <input type="number" class="totals-input" id="t-discount" value="0" min="0" max="100" oninput="recalcTotals(); autoSave()">
+      <div class="totals-value" id="t-discount-val" style="color:var(--red)">–$0.00</div>
+    </div>
+    <div class="totals-row">
+      <div class="totals-label">After Discount</div>
+      <div class="totals-value" id="t-after-discount">$0.00</div>
+    </div>
+    <div class="totals-row">
+      <div class="totals-label">Tax / GST (%)</div>
+      <input type="number" class="totals-input" id="t-tax" value="0" min="0" max="100" oninput="recalcTotals(); autoSave()">
+      <div class="totals-value" id="t-tax-val">+$0.00</div>
+    </div>
+    <div class="totals-row">
+      <div class="totals-label">Security Deposit (refundable)</div>
+      <input type="number" class="totals-input" id="t-deposit" value="2000" min="0" oninput="recalcTotals(); autoSave()">
+      <div class="totals-value" id="t-deposit-val">$2,000.00</div>
+    </div>
+    <div class="totals-row">
+      <div class="totals-label">Initial Deposit</div>
+      <input type="number" class="totals-input" id="t-initial" value="2000" min="0" step="100" oninput="recalcTotals(); autoSave()">
+      <div class="totals-value" id="t-initial-val">$2,000.00</div>
+    </div>
+    <div class="totals-row final">
+      <div class="totals-label">TOTAL AMOUNT DUE</div>
+      <div class="totals-value" id="t-total">$0.00</div>
+    </div>
+  </div>
+  
+  <!-- Payment Due Dates -->
+  <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--border);">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+      <div style="background: var(--cream); padding: 8px 15px; border-radius: 8px; flex: 1;">
+        <div style="font-size: 11px; color: var(--muted); text-transform: uppercase;">Initial Deposit Due</div>
+        <div style="font-size: 15px; font-weight: 700; color: var(--dark);" id="initial-due-date">—</div>
+      </div>
+      <div style="background: var(--cream); padding: 8px 15px; border-radius: 8px; flex: 1;">
+        <div style="font-size: 11px; color: var(--muted); text-transform: uppercase;">Remaining Balance Due</div>
+        <div style="font-size: 15px; font-weight: 700; color: var(--dark);" id="balance-due-date">—</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <!-- Actions -->
+  <div class="card">
+    <div class="action-bar">
+      <button class="btn btn-outline" onclick="clearQuote()">🗑 Clear Quote</button>
+      <button class="btn btn-dark" onclick="saveQuote()">💾 Save Quote</button>
+      <button class="btn btn-primary" onclick="generatePDF()">📄 Download PDF</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════ PRICE LIST PAGE -->
+<div id="page-pricelist" class="page">
+<div class="pricelist-layout">
+  <div class="pricelist-header">
+    <div>
+      <div class="pricelist-title">Price <span>List</span></div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px">Edit any item or price — changes auto-apply to new quotes</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-outline" onclick="addPriceItem()">＋ Add Item</button>
+      <button class="btn btn-primary" onclick="savePriceList()">💾 Save Changes</button>
+    </div>
+  </div>
+  <div id="pricelist-container"></div>
+</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// DEFAULT PRICE LIST
+// ═══════════════════════════════════════════════════════
+const DEFAULT_ITEMS = [
+  { cat:'Hall Rental', name:'Hall Rental – 6 Hours', price:8000, note:'' },
+  { cat:'Hall Rental', name:'Hall Rental – 7 Hours', price:8500, note:'' },
+  { cat:'Hall Rental', name:'Hall Rental – 8 Hours', price:9000, note:'' },
+  { cat:'Hall Rental', name:'Hall Rental – 9 Hours', price:10000, note:'' },
+  { cat:'Hall Rental', name:'Hall Rental – 10 Hours', price:11000, note:'' },
+  { cat:'Hall Rental', name:'Hall Rental – 11 Hours', price:12000, note:'' },
+  { cat:'Hall Rental', name:'Hall Rental – 12 Hours', price:14000, note:'' },
+  { cat:'Hall Equipment', name:'Bar', price:200, note:'Included w/ Hall' },
+  { cat:'Hall Equipment', name:'Basic Sound System', price:250, note:'Included w/ Hall' },
+  { cat:'Hall Equipment', name:'Beverage Service', price:450, note:'Included w/ Hall' },
+  { cat:'Hall Equipment', name:'Black Chairs', price:2, note:'per chair' },
+  { cat:'Hall Equipment', name:'Dining Service', price:450, note:'Included w/ Hall' },
+  { cat:'Hall Equipment', name:'Projector', price:150, note:'Included w/ Hall' },
+  { cat:'Hall Equipment', name:'Rectangular Tables', price:7, note:'per table' },
+  { cat:'Hall Equipment', name:'Round Tables', price:14, note:'per table' },
+  { cat:'Hall Equipment', name:'Standard Size Stage', price:250, note:'Included w/ Hall' },
+  { cat:'Cleaning', name:'Cleaning Fee', price:500, note:'' },
+  { cat:'Décor', name:'Red Carpet 3ft (per linear ft)', price:5, note:'linear ft' },
+  { cat:'Décor', name:'Red Carpet 6ft (per linear ft)', price:8, note:'linear ft' },
+  { cat:'Décor', name:'Flower Centerpiece – Small', price:25, note:'per table' },
+  { cat:'Décor', name:'Flower Centerpiece – Large', price:45, note:'per table' },
+  { cat:'Décor', name:'Balloon Arch', price:150, note:'' },
+  { cat:'Décor', name:'Backdrop Stand with Drapery', price:200, note:'' },
+  { cat:'Décor', name:'Table Number Stand (Acrylic)', price:5, note:'per piece' },
+  { cat:'Décor', name:'Ceiling Drapery (per 10 sqm)', price:120, note:'10 sqm' },
+  { cat:'Décor', name:'Fairy Light Curtain 3m×3m', price:50, note:'per panel' },
+  { cat:'Décor', name:'Neon Sign (up to 10 letters)', price:200, note:'' },
+  { cat:'Décor', name:'Flower Wall 3m×2m', price:300, note:'' },
+  { cat:'Furniture', name:'S-Shape Table', price:25, note:'per table' },
+  { cat:'Furniture', name:'Chiavari Chair (Gold)', price:5, note:'per chair' },
+  { cat:'Furniture', name:'Round Cocktail Table', price:15, note:'per table' },
+  { cat:'Furniture', name:'Square Cocktail Table (Gold)', price:20, note:'per table' },
+  { cat:'Furniture', name:'Round Glass Golden Table', price:20, note:'per table' },
+  { cat:'Furniture', name:'Lounge Sofa Set (3-seater+2)', price:150, note:'per set' },
+  { cat:'Furniture', name:'Backless Bar Stool (Black)', price:8, note:'per stool' },
+  { cat:'Furniture', name:'Folding Chair (Basic Black)', price:2, note:'per chair' },
+  { cat:'Games', name:'Table Tennis Table', price:80, note:'per day' },
+  { cat:'Games', name:'Foosball Table', price:70, note:'per day' },
+  { cat:'LED Screens', name:'LED Screen P2.6 – 3m×2m', price:2000, note:'' },
+  { cat:'LED Screens', name:'LED Screen P3.9 – 4m×3m', price:3000, note:'' },
+  { cat:'LED Screens', name:'LED Screen P4.8 – 5m×4m', price:4000, note:'' },
+  { cat:'LED Screens', name:'Single Standing LED 65"', price:500, note:'per unit' },
+  { cat:'Safety', name:'Stanchion Post (Velvet Rope)', price:15, note:'per post' },
+  { cat:'Safety', name:'Queue Barrier', price:20, note:'per piece' },
+  { cat:'Sound System', name:'Small PA (up to 100 ppl)', price:250, note:'' },
+  { cat:'Sound System', name:'Medium Line Array (100–300 ppl)', price:500, note:'' },
+  { cat:'Sound System', name:'Large Concert System (300–1000+)', price:1200, note:'' },
+  { cat:'Sound System', name:'Mixing Console Digital X32', price:150, note:'' },
+  { cat:'Sound System', name:'Wireless IEM System (4 packs)', price:200, note:'' },
+  { cat:'Sound System', name:'Monitor Wedges (per pair)', price:80, note:'per pair' },
+  { cat:'Sound System', name:'Subwoofer (additional)', price:100, note:'per unit' },
+  { cat:'DJ & Tech', name:'DJ Basic – 4 hours', price:400, note:'' },
+  { cat:'DJ & Tech', name:'DJ Premium – 6 hours', price:600, note:'' },
+  { cat:'DJ & Tech', name:'DJ Platinum – 8 hours', price:800, note:'' },
+  { cat:'DJ & Tech', name:'DJ Overtime (per hour)', price:100, note:'per hour' },
+  { cat:'DJ & Tech', name:'Sound Technician', price:60, note:'per hour' },
+  { cat:'DJ & Tech', name:'Lighting Technician', price:60, note:'per hour' },
+  { cat:'DJ & Tech', name:'LED Screen Operator', price:70, note:'per hour' },
+  { cat:'DJ & Tech', name:'Setlist Planning', price:100, note:'' },
+  { cat:'Staff', name:'Servers', price:25, note:'per hr/person' },
+  { cat:'Staff', name:'Security', price:30, note:'per hr/person' },
+  { cat:'Deposit', name:'Refundable Damage Deposit', price:2000, note:'refundable' },
+];
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+let priceList = [];
+let itemRowId = 0;
+
+function getPriceList() {
+  try {
+    const saved = localStorage.getItem('dera_pricelist');
+    return saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+  } catch(e) { return JSON.parse(JSON.stringify(DEFAULT_ITEMS)); }
+}
+
+function fmt(n) {
+  return '$' + Number(n||0).toLocaleString('en-CA', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function parseNum(v) { return parseFloat(v)||0; }
+
+// ═══════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  event.target.classList.add('active');
+  if (p === 'pricelist') renderPriceList();
+}
+
+// ═══════════════════════════════════════════════════════
+// ITEMS
+// ═══════════════════════════════════════════════════════
+function addItemRow(data) {
+  priceList = getPriceList();
+  const id = itemRowId++;
+  const container = document.getElementById('items-container');
+  const div = document.createElement('div');
+  div.className = 'item-row';
+  div.dataset.id = id;
+
+  // Build dropdown options
+  let opts = '<option value="">— Custom Item —</option>';
+  const cats = [...new Set(priceList.map(i=>i.cat))];
+  cats.forEach(cat => {
+    opts += `<optgroup label="${cat}">`;
+    priceList.filter(i=>i.cat===cat).forEach(i => {
+      opts += `<option value="${escHtml(i.name)}" data-price="${i.price}">${escHtml(i.name)}</option>`;
+    });
+    opts += '</optgroup>';
+  });
+
+  div.innerHTML = `
+    <div class="item-name-wrap">
+      <select class="item-select" onchange="onSelectItem(${id}, this)">
+        ${opts}
+      </select>
+      <input class="item-name-input" type="text" placeholder="Item name…"
+        value="${escHtml(data?.name||'')}"
+        oninput="updateRowTotal(${id}); autoSave()">
+    </div>
+    <input class="item-price-input" type="number" min="0" step="0.01"
+      placeholder="0.00" value="${data?.price||''}"
+      oninput="updateRowTotal(${id}); autoSave()">
+    <input class="item-qty-input" type="number" min="0" step="1"
+      placeholder="1" value="${data?.qty||1}"
+      oninput="updateRowTotal(${id}); autoSave()">
+    <div class="per-hour-wrap">
+      <div class="toggle-row">
+        <label class="toggle">
+          <input type="checkbox" ${data?.perHour?'checked':''} onchange="toggleHours(${id},this)">
+          <span class="slider"></span>
+        </label>
+        <span class="toggle-label">hrs</span>
+      </div>
+      <input type="number" class="hours-input ${data?.perHour?'show':''}"
+        min="1" step="0.5" placeholder="hrs" value="${data?.hours||''}"
+        oninput="updateRowTotal(${id}); autoSave()">
+    </div>
+    <div class="row-total" id="rt-${id}">$0.00</div>
+    <button class="del-btn" onclick="removeItemRow(${id})" title="Remove">✕</button>
+  `;
+  container.appendChild(div);
+
+  // Set dropdown to match saved name
+  if (data?.name) {
+    const sel = div.querySelector('select');
+    const matching = [...sel.options].find(o => o.value === data.name);
+    if (matching) matching.selected = true;
+  }
+
+  updateRowTotal(id);
+}
+
+function onSelectItem(id, sel) {
+  const row = document.querySelector(`.item-row[data-id="${id}"]`);
+  const nameInput = row.querySelector('.item-name-input');
+  const priceInput = row.querySelector('.item-price-input');
+  const opt = sel.options[sel.selectedIndex];
+  if (opt.dataset.price !== undefined && opt.value) {
+    nameInput.value = opt.value;
+    priceInput.value = opt.dataset.price;
+  } else {
+    nameInput.value = '';
+    priceInput.value = '';
+  }
+  updateRowTotal(id);
+  autoSave();
+}
+
+function toggleHours(id, cb) {
+  const row = document.querySelector(`.item-row[data-id="${id}"]`);
+  const hi = row.querySelector('.hours-input');
+  hi.classList.toggle('show', cb.checked);
+  updateRowTotal(id);
+  autoSave();
+}
+
+function updateRowTotal(id) {
+  const row = document.querySelector(`.item-row[data-id="${id}"]`);
+  if (!row) return;
+  const price = parseNum(row.querySelector('.item-price-input').value);
+  const qty   = parseNum(row.querySelector('.item-qty-input').value) || 1;
+  const perHour = row.querySelector('input[type=checkbox]').checked;
+  const hours = perHour ? (parseNum(row.querySelector('.hours-input').value)||1) : 1;
+  const total = price * qty * hours;
+  document.getElementById('rt-'+id).textContent = fmt(total);
+  recalcTotals();
+}
+
+function removeItemRow(id) {
+  const row = document.querySelector(`.item-row[data-id="${id}"]`);
+  if (row) row.remove();
+  recalcTotals();
+  autoSave();
+}
+
+function getRowData(row) {
+  const id = row.dataset.id;
+  const price = parseNum(row.querySelector('.item-price-input').value);
+  const qty   = parseNum(row.querySelector('.item-qty-input').value)||1;
+  const perHour = row.querySelector('input[type=checkbox]').checked;
+  const hours = perHour ? (parseNum(row.querySelector('.hours-input').value)||1) : 1;
+  return {
+    name: row.querySelector('.item-name-input').value,
+    price, qty, perHour, hours,
+    total: price * qty * hours
+  };
+}
+
+// ═══════════════════════════════════════════════════════
+// TOTALS
+// ═══════════════════════════════════════════════════════
+function recalcTotals() {
+  const rows = document.querySelectorAll('#items-container .item-row');
+  let sub = 0;
+  rows.forEach(row => {
+    const d = getRowData(row);
+    sub += d.total;
+  });
+  const disc = parseNum(document.getElementById('t-discount').value);
+  const tax  = parseNum(document.getElementById('t-tax').value);
+  const dep  = parseNum(document.getElementById('t-deposit').value);
+  const init = parseNum(document.getElementById('t-initial').value);
+
+  const discAmt = sub * (disc/100);
+  const afterDiscount = sub - discAmt;
+  const taxAmt = afterDiscount * (tax/100);
+  
+  // TOTAL AMOUNT DUE = after discount + tax + security deposit
+  // Initial deposit is a payment toward this total
+  const totalDue = afterDiscount + taxAmt + dep;
+
+  document.getElementById('t-subtotal').textContent = fmt(sub);
+  document.getElementById('t-discount-val').textContent = '–' + fmt(discAmt);
+  document.getElementById('t-after-discount').textContent = fmt(afterDiscount);
+  document.getElementById('t-tax-val').textContent = '+' + fmt(taxAmt);
+  document.getElementById('t-deposit-val').textContent = fmt(dep);
+  document.getElementById('t-initial-val').textContent = fmt(init);
+  document.getElementById('t-total').textContent = fmt(totalDue);
+  
+  // Update due dates
+  updateDueDates();
+}
+
+//Due Dates
+function updateDueDates() {
+  console.log("Updating due dates..."); 
+  
+  // Initial deposit due date = quote date
+  const quoteDateInput = document.getElementById('q-date').value;
+  let quoteDate = quoteDateInput ? new Date(quoteDateInput + 'T00:00:00') : new Date();
+  
+  if (isNaN(quoteDate.getTime())) {
+    quoteDate = new Date();
+  }
+  
+  // Format as "Apr 15, 2025" style
+  const initialFormatted = quoteDate.toLocaleDateString('en-US', { 
+    year: 'numeric', 
+    month: 'short', 
+    day: 'numeric' 
+  });
+  document.getElementById('initial-due-date').textContent = initialFormatted;
+  
+  // Remaining balance due date = 30 days BEFORE event date
+  const eventDateInput = document.getElementById('e-date').value;
+  if (eventDateInput) {
+    const eventDate = new Date(eventDateInput + 'T00:00:00');
+    
+    if (!isNaN(eventDate.getTime())) {
+      const balanceDue = new Date(eventDate);
+      // Subtract 30 days
+      balanceDue.setDate(eventDate.getDate() - 30);
+      
+      // Format the balance due date
+      const balanceFormatted = balanceDue.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric' 
+      });
+      document.getElementById('balance-due-date').textContent = balanceFormatted;
+    } else {
+      document.getElementById('balance-due-date').textContent = 'Invalid date';
+    }
+  } else {
+    document.getElementById('balance-due-date').textContent = 'Set event date';
+  }
+}
+
+// formatShortDate with this
+function formatShortDate(d) {
+  if (!d) return '';
+  const dt = new Date(d + 'T00:00:00');
+  return dt.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+
+// ═══════════════════════════════════════════════════════
+// SAVE / LOAD
+// ═══════════════════════════════════════════════════════
+function getQuoteData() {
+  const rows = [];
+  document.querySelectorAll('#items-container .item-row').forEach(row => {
+    rows.push(getRowData(row));
+  });
+  return {
+    qNumber:   document.getElementById('q-number').value,
+    qDate:     document.getElementById('q-date').value,
+    cName:     document.getElementById('c-name').value,
+    cPhone:    document.getElementById('c-phone').value,
+    cEmail:    document.getElementById('c-email').value,
+    eType:     document.getElementById('e-type').value,
+    ehall:     document.getElementById('e-hall').value,
+    eDate:     document.getElementById('e-date').value,
+    eAccess:   document.getElementById('e-access').value,
+    eTeardown: document.getElementById('e-teardown').value,
+    eGuests:   document.getElementById('e-guests').value,
+    eNotes:    document.getElementById('e-notes').value,
+    tDiscount: document.getElementById('t-discount').value,
+    tTax:      document.getElementById('t-tax').value,
+    tDeposit:  document.getElementById('t-deposit').value,
+    tInitial:  document.getElementById('t-initial').value,
+    items: rows
+  };
+}
+
+function autoSave() {
+  try {
+    localStorage.setItem('dera_last_quote', JSON.stringify(getQuoteData()));
+    document.getElementById('auto-save-badge').textContent = 'Auto-saved ✓';
+  } catch(e) {}
+}
+
+function saveQuote() {
+  autoSave();
+  toast('Quote saved! ✓', true);
+}
+
+function loadQuote(data) {
+  if (!data) return;
+  setValue('q-number', data.qNumber);
+  setValue('q-date', data.qDate);
+  setValue('c-name', data.cName);
+  setValue('c-phone', data.cPhone);
+  setValue('c-email', data.cEmail);
+  setValue('e-type', data.eType);
+  setValue('e-date', data.eDate);
+  setValue('e-access', data.eAccess);
+  setValue('e-teardown', data.eTeardown);
+  setValue('e-guests', data.eGuests);
+  setValue('e-notes', data.eNotes);
+  setValue('t-discount', data.tDiscount||0);
+  setValue('t-tax', data.tTax||0);
+  setValue('t-deposit', data.tDeposit!==undefined?data.tDeposit:2000);
+  setValue('t-initial', data.tInitial!==undefined?data.tInitial:2000);
+  document.getElementById('items-container').innerHTML = '';
+  (data.items||[]).forEach(item => addItemRow(item));
+  recalcTotals();
+}
+
+function setValue(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.value = val||'';
+}
+
+function clearQuote() {
+  if (!confirm('Clear this quote? This cannot be undone.')) return;
+  document.getElementById('items-container').innerHTML = '';
+  ['q-number','q-date','c-name','c-phone','c-email','e-type','e-date','e-access','e-teardown','e-guests','e-notes'].forEach(id=>{
+    document.getElementById(id).value='';
+  });
+  document.getElementById('t-discount').value = 0;
+  document.getElementById('t-tax').value = 0;
+  document.getElementById('t-deposit').value = 2000;
+  document.getElementById('t-initial').value = 2000;
+  recalcTotals();
+  autoSave();
+  toast('Quote cleared');
+}
+
+// ═══════════════════════════════════════════════════════
+// PRICE LIST
+// ═══════════════════════════════════════════════════════
+let plItems = [];
+
+function renderPriceList() {
+  plItems = getPriceList();
+  const container = document.getElementById('pricelist-container');
+  container.innerHTML = '';
+  const cats = [...new Set(plItems.map(i=>i.cat))];
+  cats.forEach(cat => {
+    const div = document.createElement('div');
+    div.className = 'cat-block';
+    div.innerHTML = `<div class="cat-label">${cat}</div>`;
+    plItems.filter(i=>i.cat===cat).forEach((item, idx) => {
+      const globalIdx = plItems.indexOf(item);
+      const row = document.createElement('div');
+      row.className = 'pl-item-row';
+      row.innerHTML = `
+        <input type="text" value="${escHtml(item.name)}" placeholder="Item name"
+          onchange="plItems[${globalIdx}].name=this.value">
+        <input type="number" value="${item.price}" min="0" step="0.01" style="text-align:right"
+          onchange="plItems[${globalIdx}].price=parseFloat(this.value)||0">
+        <span class="pl-note">${item.note||''}</span>
+        <button class="del-btn" onclick="deletePlItem(${globalIdx})" title="Delete">✕</button>
+      `;
+      div.appendChild(row);
+    });
+    container.appendChild(div);
+  });
+}
+
+function deletePlItem(idx) {
+  plItems.splice(idx, 1);
+  savePriceListData();
+  renderPriceList();
+}
+
+function addPriceItem() {
+  plItems.push({ cat:'Custom', name:'New Item', price:0, note:'' });
+  savePriceListData();
+  renderPriceList();
+  toast('Item added — scroll down to edit');
+}
+
+function savePriceList() {
+  savePriceListData();
+  toast('Price list saved! ✓', true);
+}
+
+function savePriceListData() {
+  localStorage.setItem('dera_pricelist', JSON.stringify(plItems));
+}
+
+// ═══════════════════════════════════════════════════════
+// PDF
+// ═══════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════
+// PDF GENERATION - TWO SECTIONS (HALL PACKAGE + EXTRA SERVICES)
+// ═══════════════════════════════════════════════════════
+function generatePDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:'mm', format:'letter' });
+  const W = doc.internal.pageSize.getWidth();
+  const H = doc.internal.pageSize.getHeight();
+  const data = getQuoteData();
+
+  const gold = [201,150,58];
+  const dark = [26,26,46];
+  const muted= [120,120,138];
+  const white= [255,255,255];
+  const cream= [250,246,239];
+
+  // ── Header Banner ──
+  doc.setFillColor(...dark);
+  doc.rect(0, 0, W, 38, 'F');
+
+  doc.setFillColor(...gold);
+  doc.rect(0, 38, W, 2, 'F');
+
+  doc.setTextColor(...white);
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(20);
+  doc.text('DERA BANQUET HALL', 16, 16);
+
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(9);
+  doc.setTextColor(...gold);
+  doc.text('EVENT QUOTATION', 16, 23);
+
+  doc.setTextColor(180,180,200);
+  doc.setFontSize(7.5);
+  doc.text('All prices in CAD  ·  Damage deposit fully refundable (if no damage)', 16, 30);
+
+  if (data.qNumber) {
+    doc.setTextColor(...gold);
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(10);
+    doc.text('Quote # ' + data.qNumber, W-16, 16, {align:'right'});
+  }
+  if (data.qDate) {
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(8);
+    doc.setTextColor(180,180,200);
+    doc.text(formatDate(data.qDate), W-16, 23, {align:'right'});
+  }
+
+  let y = 46;
+
+  // ── Two-Column: Client | Event ── (smaller height)
+  const colW = (W - 40) / 2;
+
+  doc.setFillColor(...cream);
+  doc.roundedRect(14, y, colW, 42, 3, 3, 'F');
+  doc.setDrawColor(...gold);
+  doc.setLineWidth(0.5);
+  doc.roundedRect(14, y, colW, 42, 3, 3, 'S');
+
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(7);
+  doc.setTextColor(...gold);
+  doc.text('CLIENT INFORMATION', 20, y+6);
+
+  const clientLines = [
+    ['Name', data.cName || '—'],
+    ['Phone', data.cPhone || '—'],
+    ['Email', data.cEmail || '—'],
+  ];
+  let cy = y + 13;
+  clientLines.forEach(([l,v]) => {
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(...muted);
+    doc.text(l+':', 20, cy);
+    doc.setFont('helvetica','bold');
+    doc.setTextColor(...dark);
+    doc.text(v, 42, cy);
+    cy += 6;
+  });
+
+  const ex = 14 + colW + 12;
+  doc.setFillColor(...cream);
+  doc.roundedRect(ex, y, colW, 42, 3, 3, 'F');
+  doc.setDrawColor(...gold);
+  doc.roundedRect(ex, y, colW, 42, 3, 3, 'S');
+
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(7);
+  doc.setTextColor(...gold);
+  doc.text('EVENT DETAILS', ex+6, y+6);
+
+  const eventLines = [
+    ['Type', data.eType || '—'],
+    ['Date', data.eDate ? formatDate(data.eDate) : '—'],
+    ['Access', data.eAccess ? formatTime(data.eAccess) : '—'],
+    ['Tear Down', data.eTeardown ? formatTime(data.eTeardown) : '—'],
+    ['Guests', data.eGuests || '—'],
+    ['Hall Name', data.ehall || '—']
+  ];
+  let ey = y + 13;
+  eventLines.forEach(([l,v]) => {
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(...muted);
+    doc.text(l+':', ex+6, ey);
+    doc.setFont('helvetica','bold');
+    doc.setTextColor(...dark);
+    doc.text(String(v), ex+32, ey);
+    ey += 5.5;
+  });
+
+  y += 46;
+
+  if (data.eNotes) {
+    doc.setFillColor(240,234,220);
+    doc.rect(14, y, W-28, 8, 'F');
+    doc.setFont('helvetica','italic');
+    doc.setFontSize(7.5);
+    doc.setTextColor(...muted);
+    doc.text('Notes: ' + data.eNotes, 18, y+6);
+    y += 12;
+  } else { y += 4; }
+
+  // ── SEPARATE ITEMS ──
+  const hallServicesItems = [];
+  const extraServicesItems = [];
+  
+  const hallKeywords = ['hall rental', 'bar', 'basic sound system', 'beverage service', 
+    'black chairs', 'dining service', 'projector', 'rectangular tables', 'round tables', 
+    'standard size stage', 'stage', 'tables', 'chairs'];
+  
+  document.querySelectorAll('#items-container .item-row').forEach(row => {
+    const d = getRowData(row);
+    if (!d.name || (!d.price && d.price !== 0)) return;
+    
+    const nameLower = d.name.toLowerCase();
+    let isHallService = false;
+    
+    for (let keyword of hallKeywords) {
+      if (nameLower.includes(keyword)) {
+        isHallService = true;
+        break;
+      }
+    }
+    
+    if (isHallService) {
+      hallServicesItems.push(d);
+    } else {
+      if (d.price > 0 || d.qty > 0) {
+        extraServicesItems.push(d);
+      }
+    }
+  });
+  
+  // Calculate totals
+  let hallPackageTotal = 0;
+  hallServicesItems.forEach(item => { hallPackageTotal += item.total; });
+  
+  let extraServicesTotal = 0;
+  extraServicesItems.forEach(item => { extraServicesTotal += item.total; });
+  
+  const subTotal = hallPackageTotal + extraServicesTotal;
+  const discPercent = parseNum(document.getElementById('t-discount').value);
+  const taxPercent = parseNum(document.getElementById('t-tax').value);
+  const securityDeposit = parseNum(document.getElementById('t-deposit').value);
+  const initialDeposit = parseNum(document.getElementById('t-initial').value);
+  const guestCount = parseNum(document.getElementById('e-guests').value) || 1;
+  
+  const discAmt = subTotal * (discPercent / 100);
+  const afterDiscount = subTotal - discAmt;
+  const taxAmt = afterDiscount * (taxPercent / 100);
+  const totalDue = afterDiscount + taxAmt + securityDeposit;
+  const perPersonPrice = afterDiscount / guestCount;
+  
+  // ── SECTION 1: HALL SERVICES PACKAGE ──
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(10);
+  doc.setTextColor(...gold);
+  doc.text('HALL SERVICES PACKAGE', 14, y);
+  y += 6;
+  
+  doc.setFillColor(...cream);
+  doc.setDrawColor(...gold);
+  doc.setLineWidth(0.5);
+  doc.roundedRect(14, y, W-28, 12, 3, 3, 'FD');
+  
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(9);
+  doc.setTextColor(...dark);
+  doc.text('Hall Package Total:', 20, y+8);
+  doc.setTextColor(...gold);
+  doc.text(fmt(hallPackageTotal), W-20, y+8, {align:'right'});
+  y += 15;
+  
+  if (hallServicesItems.length > 0) {
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(8);
+    doc.setTextColor(...muted);
+    doc.text('INCLUDED ITEMS:', 14, y);
+    y += 4;
+    
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(...dark);
+    
+    let includedY = y;
+    // Show ALL hall items
+    hallServicesItems.forEach((item) => {
+      let qtyText = '';
+      if (item.qty > 1) qtyText = ` (${item.qty})`;
+      if (item.perHour && item.hours) qtyText = ` (${item.qty} × ${item.hours} hrs)`;
+      
+      const line = `• ${item.name}${qtyText}`;
+      doc.text(line, 18, includedY);
+      includedY += 4.5;
+    });
+    y = includedY + 3;
+  }
+  
+  // ── SECTION 2: EXTRA SERVICES (ALL items, smaller font) ──
+  if (extraServicesItems.length > 0) {
+    if (y > H - 120) {
+      doc.addPage();
+      y = 20;
+    }
+    
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(10);
+    doc.setTextColor(...gold);
+    doc.text('EXTRA SERVICES', 14, y);
+    y += 5;
+    
+    // Build table with ALL items - smaller font
+    const extraTableRows = [];
+    extraServicesItems.forEach(item => {
+      let qtyLabel = String(item.qty);
+      if (item.perHour && item.hours) {
+        qtyLabel = `${item.qty} × ${item.hours} hrs`;
+      }
+      extraTableRows.push([
+        item.name,
+        fmt(item.price),
+        qtyLabel,
+        fmt(item.total)
+      ]);
+    });
+    
+    doc.autoTable({
+      startY: y,
+      head: [['Item / Service', 'Unit Price', 'Qty', 'Amount']],
+      body: extraTableRows,
+      margin: {left:14, right:14},
+      styles: { font:'helvetica', fontSize:7.5, cellPadding:3 },
+      headStyles: {
+        fillColor: dark,
+        textColor: gold,
+        fontStyle: 'bold',
+        fontSize: 7
+      },
+      alternateRowStyles: { fillColor: cream },
+      columnStyles: {
+        0: { cellWidth: 'auto' },
+        1: { halign:'right', cellWidth: 30 },
+        2: { halign:'center', cellWidth: 28 },
+        3: { halign:'right', cellWidth: 32, fontStyle:'bold' },
+      },
+      theme: 'grid',
+      tableLineColor: [226,217,204],
+      tableLineWidth: 0.3,
+    });
+    
+    y = doc.lastAutoTable.finalY + 8;
+  }
+  
+  // ── FINANCIAL SUMMARY & PER PERSON ──
+  if (y > H - 85) {
+    doc.addPage();
+    y = 20;
+  }
+  
+  // Per Person & After Discount boxes with margin between them
+  const boxWidth = (W-28)/2 - 8;  // Narrower boxes to create gap
+  const gap = 6;  // Margin/gap between boxes
+  
+  // Left box - Per Person Cost
+  doc.setFillColor(...gold);
+  doc.setDrawColor(...dark);
+  doc.roundedRect(14, y, boxWidth, 16, 3, 3, 'F');
+  
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(6.5);
+  doc.setTextColor(...dark);
+  doc.text('PER PERSON COST', 18, y+6);
+  doc.setFontSize(11);
+  doc.setTextColor(...white);
+  doc.text(fmt(perPersonPrice), 18, y+12);
+  
+  // Right box - Total After Discount (with gap)
+  doc.setFillColor(...cream);
+  doc.setDrawColor(...gold);
+  doc.roundedRect(14 + boxWidth + gap, y, boxWidth, 16, 3, 3, 'FD');
+  
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(6.5);
+  doc.setTextColor(...muted);
+  doc.text('TOTAL AFTER DISCOUNT', 14 + boxWidth + gap + 4, y+6);
+  doc.setFontSize(11);
+  doc.setTextColor(...dark);
+  doc.text(fmt(afterDiscount), 14 + boxWidth + gap + 4, y+12);
+  
+  y += 21;
+  
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(9);
+  doc.setTextColor(...gold);
+  doc.text('PAYMENT SUMMARY', 14, y);
+  y += 5;
+  
+  const summaryItems = [
+    ['Subtotal:', fmt(subTotal)],
+    [`Discount (${discPercent}%):`, discPercent > 0 ? '- ' + fmt(discAmt) : '$0.00'],
+    [`GST/HST (${taxPercent}%):`, '+ ' + fmt(taxAmt)],
+    ['Security Deposit (Refundable):', fmt(securityDeposit)],
+  ];
+  
+  let sumY = y;
+  summaryItems.forEach(([label, val]) => {
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(8);
+    doc.setTextColor(...muted);
+    doc.text(label, W-68, sumY);
+    doc.setFont('helvetica','bold');
+    doc.setTextColor(...dark);
+    doc.text(val, W-14, sumY, {align:'right'});
+    sumY += 5.5;
+  });
+  // Total line
+  sumY += 2;
+  doc.setFillColor(...dark);
+  doc.rect(W-72, sumY-2, 58, 10, 'F');
+  doc.setTextColor(...gold);
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(8);
+  doc.text('TOTAL DUE', W-68, sumY+4);
+  doc.setFontSize(9);
+  doc.text(fmt(totalDue), W-16, sumY+4, {align:'right'});
+  
+  y = sumY + 16;
+  
+    // ── PAYMENT SCHEDULE (compact, reduced height) ──
+  if (y > H - 45) {
+    doc.addPage();
+    y = 20;
+  }
+  
+  doc.setFillColor(...cream);
+  doc.roundedRect(14, y, W-28, 35, 3, 3, 'F');
+  doc.setDrawColor(...gold);
+  doc.roundedRect(14, y, W-28, 35, 3, 3, 'S');
+  
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(8);
+  doc.setTextColor(...gold);
+  doc.text('PAYMENT SCHEDULE', 20, y+5);
+  
+  const quoteDateStr = document.getElementById('q-date').value;
+  const eventDateElem = document.getElementById('e-date').value;
+  
+  let depositDueDate = 'Today';
+  if (quoteDateStr) {
+    const qDate = new Date(quoteDateStr + 'T00:00:00');
+    if (!isNaN(qDate.getTime())) {
+      depositDueDate = qDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+  }
+  
+  let balanceDueAmount = totalDue - securityDeposit - initialDeposit;
+  let balanceDueDate = 'Set event date';
+  
+  if (eventDateElem) {
+    const eventDateObj = new Date(eventDateElem + 'T00:00:00');
+    if (!isNaN(eventDateObj.getTime())) {
+      const balanceDueObj = new Date(eventDateObj);
+      balanceDueObj.setDate(eventDateObj.getDate() - 30);
+      balanceDueDate = balanceDueObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+  }
+  
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(7);
+  doc.setTextColor(...dark);
+  
+  // Left column - Security Deposit & Initial Deposit (tighter spacing)
+  doc.text(`Security Deposit:`, 20, y+14);
+  doc.setFont('helvetica','bold');
+  doc.text(fmt(securityDeposit), 55, y+14);
+  doc.setFont('helvetica','normal');
+  doc.text(`Due: ${depositDueDate}`, 20, y+19);
+  
+  doc.text(`Initial Deposit:`, 20, y+26);
+  doc.setFont('helvetica','bold');
+  doc.text(fmt(initialDeposit), 55, y+26);
+  doc.setFont('helvetica','normal');
+  doc.text(`Due: ${depositDueDate}`, 20, y+31);
+  
+  // Right column - Remaining Balance
+  doc.text(`Remaining Balance:`, W/2 + 5, y+14);
+  doc.setFont('helvetica','bold');
+  doc.text(fmt(Math.max(0, balanceDueAmount)), W/2 + 50, y+14);
+  doc.setFont('helvetica','normal');
+  doc.text(`Due: ${balanceDueDate}`, W/2 + 5, y+19);
+  
+  y += 40;
+  
+  // Left column
+  doc.text(`Security Deposit:`, 20, y+18);
+  doc.setFont('helvetica','bold');
+  doc.text(fmt(securityDeposit), 55, y+18);
+  doc.setFont('helvetica','normal');
+  doc.text(`Due: ${depositDueDate}`, 20, y+24);
+  
+  doc.text(`Initial Deposit:`, 20, y+32);
+  doc.setFont('helvetica','bold');
+  doc.text(fmt(initialDeposit), 55, y+32);
+  doc.setFont('helvetica','normal');
+  doc.text(`Due: ${depositDueDate}`, 20, y+38);
+  
+  // Right column
+  doc.text(`Remaining Balance:`, W/2 + 5, y+18);
+  doc.setFont('helvetica','bold');
+  doc.text(fmt(Math.max(0, balanceDueAmount)), W/2 + 48, y+18);
+  doc.setFont('helvetica','normal');
+  doc.text(`Due: ${balanceDueDate}`, W/2 + 5, y+24);
+  
+  y += 48;
+  
+  // ── Terms and Signature ──
+  if (y > H - 38) {
+    doc.addPage();
+    y = 20;
+  }
+  
+  doc.setDrawColor(...gold);
+  doc.setLineWidth(0.4);
+  doc.line(14, y, W-14, y);
+  
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(6.5);
+  doc.setTextColor(...muted);
+  doc.text('Initial deposit & Security deposit required to confirm booking. Damage deposit fully refundable.', 14, y+5);
+  
+  const sigY = y + 14;
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(8);
+  doc.setTextColor(...dark);
+  doc.text('Client Signature: _________________________________', 14, sigY);
+  doc.text('Authorized By: _________________________________', W/2+4, sigY);
+  
+  // Footer
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(6.5);
+  doc.setTextColor(180,180,200);
+  doc.setFillColor(...dark);
+  doc.rect(0, H-11, W, 11, 'F');
+  doc.setTextColor(...gold);
+  doc.text('DERA BANQUET HALL', 14, H-4);
+  doc.setTextColor(180,180,200);
+  doc.text('Thank you for choosing us', W/2, H-4, {align:'center'});
+  if (data.qNumber) doc.text('Quote #' + data.qNumber, W-14, H-4, {align:'right'});
+  
+  const fname = `Dera-Quote${data.qNumber?'-'+data.qNumber:''}-${data.cName||'Client'}.pdf`;
+  doc.save(fname.replace(/\s+/g,'-'));
+  toast('PDF downloaded! ✓', true);
+}
+// ═══════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════
+function escHtml(str) {
+  return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function formatDate(d) {
+  if (!d) return '';
+  const dt = new Date(d+'T00:00:00');
+  return dt.toLocaleDateString('en-CA', {year:'numeric',month:'long',day:'numeric'});
+}
+function formatTime(t) {
+  if (!t) return '';
+  const [h,m] = t.split(':');
+  const hr = parseInt(h), mn = m;
+  const ampm = hr >= 12 ? 'PM' : 'AM';
+  const h12 = hr % 12 || 12;
+  return `${h12}:${mn} ${ampm}`;
+}
+let toastTimer;
+function toast(msg, isGold) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (isGold ? ' gold' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.className = 'toast', 2800);
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  // Set today's date defaults
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('q-date').value = today;
+
+  // Auto-generate quote number with random number
+function generateRandomQuoteNumber() {
+  const year = new Date().getFullYear();
+  const random = Math.floor(Math.random() * 9000) + 1000; // 4-digit random: 1000-9999
+  return `Q-${year}-${random}`;
+}
+
+const savedQuote = (() => {
+  try { return JSON.parse(localStorage.getItem('dera_last_quote')); } catch(e) { return null; }
+})();
+
+if (savedQuote && (savedQuote.cName || savedQuote.items?.length)) {
+  loadQuote(savedQuote);
+  toast('Last quote restored ✓');
+} else {
+  // Set auto-generated random quote number
+  document.getElementById('q-number').value = generateRandomQuoteNumber();
+  document.getElementById('t-deposit').value = 2000;
+  document.getElementById('t-initial').value = 2000;
+  recalcTotals();
+}
+  
+  // ADD EVENT LISTENERS HERE - inside DOMContentLoaded
+  document.getElementById('e-date').addEventListener('input', function() {
+    updateDueDates();
+    autoSave();
+  });
+  document.getElementById('q-date').addEventListener('input', function() {
+    updateDueDates();
+    autoSave();
+  });
+});
+</script>
+</body>
+</html>
